@@ -1,0 +1,1 @@
+BRR = 69 (8 MHz / 115200 = 69.44), actual baud = 115942, relative error = 0.64 %.
