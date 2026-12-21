@@ -43,7 +43,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile uint32_t ms_ticks=0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -56,6 +56,9 @@ void uart_putc(char c);
 void uart_puts(const char *s);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static inline uint32_t millis(void){
+  return ms_ticks;
+}
 
 /* USER CODE END 0 */
 
@@ -105,7 +108,7 @@ int main(void)
   USART2->BRR |= 69;
   USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 
-  uart_putc('A');
+  uint32_t last_hello=0;
 
   /* USER CODE END 2 */
 
@@ -116,6 +119,10 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if(millis()-last_hello>=1000){
+      last_hello+=1000;
+      uart_puts("Hello\r\n");
+    }
   }
   /* USER CODE END 3 */
 }
