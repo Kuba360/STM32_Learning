@@ -47,6 +47,7 @@ extern volatile uint32_t ms_ticks;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN PFP */
+extern void uart_putc(char c);
 
 /* USER CODE END PFP */
 
@@ -201,5 +202,9 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /* USER CODE BEGIN 1 */
-
+void USART2_IRQHandler(void){
+    if((USART2->ISR & USART_ISR_RXNE)!=0){
+      uart_putc(USART2->RDR);
+    }
+}
 /* USER CODE END 1 */

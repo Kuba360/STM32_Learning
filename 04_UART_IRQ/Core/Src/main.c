@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "stm32f303xe.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -103,7 +104,8 @@ int main(void)
   GPIOA->AFR[0] |= ((7U<<(2*4)) | (7U<<(3*4)));
   
   USART2->BRR |= 69;
-  USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
+  USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE | USART_CR1_RXNEIE;
+  NVIC_EnableIRQ(USART2_IRQn);
   uart_puts("OK\r\n");
 
   /* USER CODE END 2 */
@@ -112,10 +114,10 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    if((USART2->ISR & USART_ISR_RXNE)!=0){
-      char c=USART2->RDR;
-      uart_putc(c);
-    }
+    //if((USART2->ISR & USART_ISR_RXNE)!=0){
+      //char c=USART2->RDR;
+      //uart_putc(c);
+    //}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
