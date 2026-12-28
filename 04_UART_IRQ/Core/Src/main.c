@@ -104,8 +104,7 @@ int main(void)
   
   USART2->BRR |= 69;
   USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
-
-  uint32_t last_hello=0;
+  uart_puts("OK\r\n");
 
   /* USER CODE END 2 */
 
@@ -113,6 +112,10 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    if((USART2->ISR & USART_ISR_RXNE)!=0){
+      char c=USART2->RDR;
+      uart_putc(c);
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -147,7 +150,7 @@ void SystemClock_Config(void)
                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
-  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
