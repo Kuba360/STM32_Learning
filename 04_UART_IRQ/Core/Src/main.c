@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f303xe.h"
+#include <stdint.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -32,7 +33,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+# define BUF_SIZE 64
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -44,7 +45,9 @@
 
 /* USER CODE BEGIN PV */
 volatile uint32_t ms_ticks=0;
-
+volatile uint8_t rx_buf[BUF_SIZE];
+volatile uint16_t rx_head=0;
+volatile uint16_t rx_tail=0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -53,6 +56,7 @@ static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
 void uart_putc(char c);
 void uart_puts(const char *s);
+uint8_t rx_pop(uint8_t *out);
 
 /* USER CODE END PFP */
 
@@ -103,7 +107,7 @@ int main(void)
   GPIOA->AFR[0] &= ~((0xFU<<(2*4)) | (0xFU<<(3*4)));
   GPIOA->AFR[0] |= ((7U<<(2*4)) | (7U<<(3*4)));
   
-  USART2->BRR |= 69;
+  USART2->BRR = 69;
   USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE | USART_CR1_RXNEIE;
   NVIC_EnableIRQ(USART2_IRQn);
   uart_puts("OK\r\n");
@@ -114,10 +118,10 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    //if((USART2->ISR & USART_ISR_RXNE)!=0){
-      //char c=USART2->RDR;
-      //uart_putc(c);
-    //}
+    uint8_t c=0;
+    if(rx_pop(&c)){
+      uart_putc((char)c);
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -218,6 +222,20 @@ void uart_puts(const char *s){
     uart_putc(*s);
     s++;
   }
+}
+void rx_push(uint8_t byte){
+  uint16_t next=(rx_head+1)%BUF_SIZE;
+  if(next!=rx_tail){
+    rx_buf[rx_head]=byte;
+    rx_head=next;
+  }
+}
+uint8_t rx_pop(uint8_t *out){
+  if(rx_head==rx_tail)return 0;
+
+  *out=rx_buf[rx_tail];
+  rx_tail=(rx_tail+1)%BUF_SIZE;
+  return 1;
 }
 
 /* USER CODE END 4 */
